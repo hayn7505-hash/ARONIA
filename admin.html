@@ -11084,8 +11084,196 @@ if(
   /* تحديث قائمة المدراء */
   await loadAdmins();
 }
-  
+
+/* =========================================
+   فتح وإغلاق نافذة الكوبونات
+========================================= */
+
+const couponModal = document.getElementById("couponModal");
+
+document.getElementById("addCouponButton")
+  ?.addEventListener("click", function () {
+
+    if (!hasPermission("coupons.manage")) {
+      alert("لا تملك صلاحية إدارة الكوبونات.");
+      return;
+    }
+
+    couponModal.style.display = "block";
+  });
+
+document.getElementById("closeCouponModal")
+  ?.addEventListener("click", function () {
+
+    couponModal.style.display = "none";
+
+  });
+
+
+/* =========================================
+   حفظ كوبون الخصم في Supabase
+========================================= */
+
+document.getElementById("saveCouponButton")
+  ?.addEventListener("click", async function () {
+
+    if (!hasPermission("coupons.manage")) {
+      alert("لا تملك صلاحية إدارة الكوبونات.");
+      return;
+    }
+
+    const code = document.getElementById("couponCode").value.trim().toUpperCase();
+    const type = document.getElementById("couponType").value;
+    const value = Number(document.getElementById("couponValue").value);
+    const minOrder = Number(document.getElementById("couponMinOrder").value || 0);
+
+    const maxDiscount = document.getElementById("couponMaxDiscount").value;
+    const usageLimit = document.getElementById("couponUsageLimit").value;
+    const perUserLimit = document.getElementById("couponPerUserLimit").value;
+
+    const validFrom = document.getElementById("couponValidFrom").value;
+    const validUntil = document.getElementById("couponValidUntil").value;
+
+    const isActive = document.getElementById("couponIsActive").checked;
+
+    if (!code || !value || value <= 0) {
+      alert("يرجى إدخال رمز الكوبون وقيمة خصم صحيحة.");
+      return;
+    }
+
+    if (type === "percentage" && value > 100) {
+      alert("نسبة الخصم لا يمكن أن تتجاوز 100%.");
+      return;
+    }
+
+    if (minOrder < 0 ||
+        (maxDiscount && Number(maxDiscount) < 0) ||
+        (usageLimit && Number(usageLimit) < 1) ||
+        (perUserLimit && Number(perUserLimit) < 1)) {
+      alert("يرجى التأكد من صحة حدود الكوبون.");
+      return;
+    }
+
+    if (validFrom && validUntil &&
+        new Date(validUntil) <= new Date(validFrom)) {
+      alert("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
+      return;
+    }
+
+    const couponData = {
+      code,
+      discount_type: type,
+      discount_value: value,
+      min_order_amount: minOrder,
+      max_discount_amount: maxDiscount ? Number(maxDiscount) : null,
+      usage_limit: usageLimit ? Number(usageLimit) : null,
+      per_user_limit: perUserLimit ? Number(perUserLimit) : null,
+      valid_from: validFrom ? new Date(validFrom).toISOString() : null,
+      valid_until: validUntil ? new Date(validUntil).toISOString() : null,
+      is_active: isActive
+    };
+
+    const saveButton = this;
+    saveButton.disabled = true;
+    saveButton.textContent = "جاري الحفظ...";
+
+    try {
+
+      const { error } = await supabaseClient
+        .from("discount_coupons")
+        .insert(couponData);
+
+      if (error) {
+        if (error.code === "23505") {
+          alert("رمز الكوبون مستخدم مسبقاً.");
+        } else {
+          alert("تعذر حفظ الكوبون:\n" + error.message);
+        }
+        return;
+      }
+
+      alert("✅ تم إنشاء الكوبون بنجاح.");
+
+      document.getElementById("couponModal").style.display = "none";
+
+      document.getElementById("couponCode").value = "";
+      document.getElementById("couponValue").value = "";
+      document.getElementById("couponMinOrder").value = "0";
+      document.getElementById("couponMaxDiscount").value = "";
+      document.getElementById("couponUsageLimit").value = "";
+      document.getElementById("couponPerUserLimit").value = "";
+      document.getElementById("couponValidFrom").value = "";
+      document.getElementById("couponValidUntil").value = "";
+      document.getElementById("couponIsActive").checked = true;
+
+    } catch (error) {
+
+      alert("حدث خطأ أثناء حفظ الكوبون:\n" + error.message);
+
+    } finally {
+
+      saveButton.disabled = false;
+      saveButton.textContent = "حفظ الكوبون";
+
+    }
+
+  });
+
 </script>
+
+  
+<!-- نافذة إنشاء كوبون -->
+<div id="couponModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,.55); padding:20px; overflow-y:auto;">
+
+  <div style="background:#fff; max-width:500px; margin:30px auto; padding:20px; border-radius:16px; direction:rtl; color:#0F2D5B;">
+
+    <h3 id="couponModalTitle">إنشاء كوبون جديد</h3>
+
+    <label>رمز الكوبون</label>
+    <input id="couponCode" type="text" placeholder="مثلاً ARONIA10" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>نوع الخصم</label>
+    <select id="couponType" style="width:100%; padding:10px; margin:8px 0;">
+      <option value="percentage">نسبة مئوية (%)</option>
+      <option value="fixed">مبلغ ثابت (د.ع)</option>
+    </select>
+
+    <label>قيمة الخصم</label>
+    <input id="couponValue" type="number" min="0" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>الحد الأدنى للطلب (د.ع)</label>
+    <input id="couponMinOrder" type="number" min="0" value="0" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>أقصى مبلغ للخصم (د.ع) - اختياري</label>
+    <input id="couponMaxDiscount" type="number" min="0" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>الحد الكلي للاستخدام - اختياري</label>
+    <input id="couponUsageLimit" type="number" min="1" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>حد الاستخدام لكل مستخدم - اختياري</label>
+    <input id="couponPerUserLimit" type="number" min="1" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>تاريخ بداية الكوبون</label>
+    <input id="couponValidFrom" type="datetime-local" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label>تاريخ انتهاء الكوبون</label>
+    <input id="couponValidUntil" type="datetime-local" style="width:100%; padding:10px; margin:8px 0;">
+
+    <label style="display:flex; align-items:center; gap:8px; margin:12px 0;">
+      <input id="couponIsActive" type="checkbox" checked>
+      الكوبون فعال
+    </label>
+
+    <button type="button" id="saveCouponButton" style="background:#2EC4B6; color:#0F2D5B; padding:12px; border:0; border-radius:8px; width:100%; font-weight:bold;">
+      حفظ الكوبون
+    </button>
+
+    <button type="button" id="closeCouponModal" style="background:#eee; padding:12px; border:0; border-radius:8px; width:100%; margin-top:8px;">
+      إلغاء
+    </button>
+
+  </div>
+</div>
 
 </body>
 
