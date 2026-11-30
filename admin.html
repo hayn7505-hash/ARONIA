@@ -11097,6 +11097,110 @@ document.addEventListener("DOMContentLoaded", function () {
   const closeCouponButton = document.getElementById("closeCouponModal");
   const saveCouponButton = document.getElementById("saveCouponButton");
 
+  
+/* =========================================
+   تحميل وعرض كوبونات الخصم
+========================================= */
+
+async function loadCouponsAdmin() {
+
+  const container = document.getElementById("couponsAdminContainer");
+
+  if (!container) return;
+
+  container.textContent = "جاري تحميل الكوبونات...";
+
+  const { data, error } = await supabaseClient
+    .from("discount_coupons")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "تعذر تحميل الكوبونات: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "لا توجد كوبونات حالياً.";
+    return;
+  }
+
+  const table = document.createElement("table");
+
+  table.style.width = "100%";
+  table.style.borderCollapse = "collapse";
+  table.style.marginTop = "15px";
+
+  const headers = [
+    "الكود",
+    "الخصم",
+    "عدد الاستخدامات",
+    "الحالة"
+  ];
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  headers.forEach(function (header) {
+    const th = document.createElement("th");
+    th.textContent = header;
+    th.style.padding = "10px";
+    th.style.background = "#0F2D5B";
+    th.style.color = "#FFFFFF";
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  data.forEach(function (coupon) {
+
+    const tr = document.createElement("tr");
+
+    const discount = coupon.discount_type === "percentage"
+      ? coupon.discount_value + "%"
+      : Number(coupon.discount_value).toLocaleString("ar-IQ") + " د.ع";
+
+    const status = coupon.is_active ? "فعال" : "متوقف";
+
+    const values = [
+      coupon.code,
+      discount,
+      String(coupon.used_count),
+      status
+    ];
+
+    values.forEach(function (value, index) {
+
+      const td = document.createElement("td");
+
+      td.textContent = value;
+      td.style.padding = "10px";
+      td.style.textAlign = "center";
+      td.style.borderBottom = "1px solid #ddd";
+
+      if (index === 3) {
+        td.style.color = coupon.is_active ? "#16834A" : "#D32F2F";
+      }
+
+      tr.appendChild(td);
+
+    });
+
+    tbody.appendChild(tr);
+
+  });
+
+  table.appendChild(tbody);
+
+  container.replaceChildren(table);
+}
+
+/* تحميل الكوبونات عند فتح لوحة الإدارة */
+loadCouponsAdmin();
+
   /* =========================================
      فتح نافذة إنشاء الكوبون
   ========================================= */
