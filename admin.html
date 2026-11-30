@@ -11085,14 +11085,23 @@ if(
   await loadAdmins();
 }
 
+
 /* =========================================
-   فتح وإغلاق نافذة الكوبونات
+   ARONIA - نظام إنشاء كوبونات الخصم
 ========================================= */
 
-const couponModal = document.getElementById("couponModal");
+document.addEventListener("DOMContentLoaded", function () {
 
-document.getElementById("addCouponButton")
-  ?.addEventListener("click", function () {
+  const couponModal = document.getElementById("couponModal");
+  const addCouponButton = document.getElementById("addCouponButton");
+  const closeCouponButton = document.getElementById("closeCouponModal");
+  const saveCouponButton = document.getElementById("saveCouponButton");
+
+  /* =========================================
+     فتح نافذة إنشاء الكوبون
+  ========================================= */
+
+  addCouponButton?.addEventListener("click", function () {
 
     if (!hasPermission("coupons.manage")) {
       alert("لا تملك صلاحية إدارة الكوبونات.");
@@ -11100,22 +11109,24 @@ document.getElementById("addCouponButton")
     }
 
     couponModal.style.display = "block";
+
   });
 
-document.getElementById("closeCouponModal")
-  ?.addEventListener("click", function () {
+  /* =========================================
+     إغلاق النافذة
+  ========================================= */
+
+  closeCouponButton?.addEventListener("click", function () {
 
     couponModal.style.display = "none";
 
   });
 
+  /* =========================================
+     الحفظ في Supabase
+  ========================================= */
 
-/* =========================================
-   حفظ كوبون الخصم في Supabase
-========================================= */
-
-document.getElementById("saveCouponButton")
-  ?.addEventListener("click", async function () {
+  saveCouponButton?.addEventListener("click", async function () {
 
     if (!hasPermission("coupons.manage")) {
       alert("لا تملك صلاحية إدارة الكوبونات.");
@@ -11123,20 +11134,28 @@ document.getElementById("saveCouponButton")
     }
 
     const code = document.getElementById("couponCode").value.trim().toUpperCase();
+
     const type = document.getElementById("couponType").value;
+
     const value = Number(document.getElementById("couponValue").value);
+
     const minOrder = Number(document.getElementById("couponMinOrder").value || 0);
 
     const maxDiscount = document.getElementById("couponMaxDiscount").value;
+
     const usageLimit = document.getElementById("couponUsageLimit").value;
+
     const perUserLimit = document.getElementById("couponPerUserLimit").value;
 
     const validFrom = document.getElementById("couponValidFrom").value;
+
     const validUntil = document.getElementById("couponValidUntil").value;
 
     const isActive = document.getElementById("couponIsActive").checked;
 
-    if (!code || !value || value <= 0) {
+    /* التحقق من البيانات */
+
+    if (!code || !Number.isFinite(value) || value <= 0) {
       alert("يرجى إدخال رمز الكوبون وقيمة خصم صحيحة.");
       return;
     }
@@ -11146,22 +11165,30 @@ document.getElementById("saveCouponButton")
       return;
     }
 
-    if (minOrder < 0 ||
-        (maxDiscount && Number(maxDiscount) < 0) ||
-        (usageLimit && Number(usageLimit) < 1) ||
-        (perUserLimit && Number(perUserLimit) < 1)) {
+    if (
+      !Number.isFinite(minOrder) ||
+      minOrder < 0 ||
+      (maxDiscount && (!Number.isFinite(Number(maxDiscount)) || Number(maxDiscount) < 0)) ||
+      (usageLimit && (!Number.isInteger(Number(usageLimit)) || Number(usageLimit) < 1)) ||
+      (perUserLimit && (!Number.isInteger(Number(perUserLimit)) || Number(perUserLimit) < 1))
+    ) {
       alert("يرجى التأكد من صحة حدود الكوبون.");
       return;
     }
 
-    if (validFrom && validUntil &&
-        new Date(validUntil) <= new Date(validFrom)) {
+    if (
+      validFrom &&
+      validUntil &&
+      new Date(validUntil) <= new Date(validFrom)
+    ) {
       alert("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
       return;
     }
 
+    /* تجهيز بيانات الكوبون */
+
     const couponData = {
-      code,
+      code: code,
       discount_type: type,
       discount_value: value,
       min_order_amount: minOrder,
@@ -11173,9 +11200,8 @@ document.getElementById("saveCouponButton")
       is_active: isActive
     };
 
-    const saveButton = this;
-    saveButton.disabled = true;
-    saveButton.textContent = "جاري الحفظ...";
+    saveCouponButton.disabled = true;
+    saveCouponButton.textContent = "جاري الحفظ...";
 
     try {
 
@@ -11184,19 +11210,24 @@ document.getElementById("saveCouponButton")
         .insert(couponData);
 
       if (error) {
+
         if (error.code === "23505") {
           alert("رمز الكوبون مستخدم مسبقاً.");
         } else {
           alert("تعذر حفظ الكوبون:\n" + error.message);
         }
+
         return;
       }
 
       alert("✅ تم إنشاء الكوبون بنجاح.");
 
-      document.getElementById("couponModal").style.display = "none";
+      couponModal.style.display = "none";
+
+      /* إعادة ضبط الحقول */
 
       document.getElementById("couponCode").value = "";
+      document.getElementById("couponType").value = "percentage";
       document.getElementById("couponValue").value = "";
       document.getElementById("couponMinOrder").value = "0";
       document.getElementById("couponMaxDiscount").value = "";
@@ -11212,12 +11243,14 @@ document.getElementById("saveCouponButton")
 
     } finally {
 
-      saveButton.disabled = false;
-      saveButton.textContent = "حفظ الكوبون";
+      saveCouponButton.disabled = false;
+      saveCouponButton.textContent = "حفظ الكوبون";
 
     }
 
   });
+
+});
 
 </script>
 
