@@ -11218,6 +11218,39 @@ tr.appendChild(actionTd);
 /* تحميل الكوبونات عند فتح لوحة الإدارة */
 loadCouponsAdmin();
 
+  // فتح الكوبون وتعبئة بياناته للتعديل
+function openEditCoupon(coupon) {
+
+  if (!hasPermission("coupons.manage")) {
+    alert("لا تملك صلاحية إدارة الكوبونات.");
+    return;
+  }
+
+  editingCouponId = coupon.id;
+
+  document.getElementById("couponModalTitle").textContent = "تعديل الكوبون";
+
+  document.getElementById("couponCode").value = coupon.code || "";
+  document.getElementById("couponType").value = coupon.discount_type;
+  document.getElementById("couponValue").value = coupon.discount_value;
+  document.getElementById("couponMinOrder").value = coupon.min_order_amount || 0;
+  document.getElementById("couponMaxDiscount").value = coupon.max_discount_amount ?? "";
+  document.getElementById("couponUsageLimit").value = coupon.usage_limit ?? "";
+  document.getElementById("couponPerUserLimit").value = coupon.per_user_limit ?? "";
+
+  document.getElementById("couponValidFrom").value =
+    coupon.valid_from ? new Date(coupon.valid_from).toISOString().slice(0, 16) : "";
+
+  document.getElementById("couponValidUntil").value =
+    coupon.valid_until ? new Date(coupon.valid_until).toISOString().slice(0, 16) : "";
+
+  document.getElementById("couponIsActive").checked = coupon.is_active;
+
+  saveCouponButton.textContent = "حفظ التعديلات";
+
+  couponModal.style.display = "block";
+}
+  
   /* =========================================
      فتح نافذة إنشاء الكوبون
   ========================================= */
