@@ -11184,6 +11184,28 @@ async function loadCouponsAdmin() {
 
     });
 
+    // زر تعديل الكوبون
+const actionTd = document.createElement("td");
+actionTd.style.padding = "10px";
+actionTd.style.textAlign = "center";
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "تعديل";
+editButton.style.background = "#2EC4B6";
+editButton.style.color = "#0F2D5B";
+editButton.style.border = "0";
+editButton.style.borderRadius = "6px";
+editButton.style.padding = "7px 14px";
+editButton.style.cursor = "pointer";
+
+editButton.addEventListener("click", function () {
+  openEditCoupon(coupon);
+});
+
+actionTd.appendChild(editButton);
+tr.appendChild(actionTd);
+
     tbody.appendChild(tr);
 
   });
