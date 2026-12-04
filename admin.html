@@ -11389,7 +11389,13 @@ const { error } = result;
         return;
       }
 
-      alert("✅ تم إنشاء الكوبون بنجاح.");
+      alert(
+  editingCouponId !== null
+    ? "✅ تم تعديل الكوبون بنجاح."
+    : "✅ تم إنشاء الكوبون بنجاح."
+);
+
+editingCouponId = null;
 await loadCouponsAdmin();
       couponModal.style.display = "none";
 
