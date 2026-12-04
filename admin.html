@@ -11161,11 +11161,11 @@ async function loadCouponsAdmin() {
     const status = coupon.is_active ? "فعال" : "متوقف";
 
     const values = [
-      coupon.code,
-      discount,
-      String(coupon.used_count),
-      status
-    ];
+  coupon.code,
+  discount,
+  String(coupon.used_count),
+  status
+];
 
     values.forEach(function (value, index) {
 
