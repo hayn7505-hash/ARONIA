@@ -11359,9 +11359,24 @@ function openEditCoupon(coupon) {
 
     try {
 
-      const { error } = await supabaseClient
-        .from("discount_coupons")
-        .insert(couponData);
+      let result;
+
+if (editingCouponId !== null) {
+
+  result = await supabaseClient
+    .from("discount_coupons")
+    .update(couponData)
+    .eq("id", editingCouponId);
+
+} else {
+
+  result = await supabaseClient
+    .from("discount_coupons")
+    .insert(couponData);
+
+}
+
+const { error } = result;
 
       if (error) {
 
