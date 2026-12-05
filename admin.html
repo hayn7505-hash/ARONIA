@@ -11266,7 +11266,34 @@ function openEditCoupon(coupon) {
 
   couponModal.style.display = "block";
 }
-  
+  // حذف الكوبون
+async function deleteCoupon(coupon) {
+
+  if (!hasPermission("coupons.manage")) {
+    alert("لا تملك صلاحية إدارة الكوبونات.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `هل أنت متأكد من حذف الكوبون ${coupon.code}؟`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("discount_coupons")
+    .delete()
+    .eq("id", coupon.id);
+
+  if (error) {
+    alert("تعذر حذف الكوبون:\n" + error.message);
+    return;
+  }
+
+  alert("✅ تم حذف الكوبون بنجاح.");
+
+  await loadCouponsAdmin();
+}
   /* =========================================
      فتح نافذة إنشاء الكوبون
   ========================================= */
