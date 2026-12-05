@@ -11204,6 +11204,22 @@ editButton.addEventListener("click", function () {
 });
 
 actionTd.appendChild(editButton);
+    const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "حذف";
+deleteButton.style.background = "#D32F2F";
+deleteButton.style.color = "#FFFFFF";
+deleteButton.style.border = "0";
+deleteButton.style.borderRadius = "6px";
+deleteButton.style.padding = "7px 14px";
+deleteButton.style.marginRight = "6px";
+deleteButton.style.cursor = "pointer";
+
+deleteButton.addEventListener("click", function () {
+  deleteCoupon(coupon);
+});
+
+actionTd.appendChild(deleteButton);
 tr.appendChild(actionTd);
 
     tbody.appendChild(tr);
