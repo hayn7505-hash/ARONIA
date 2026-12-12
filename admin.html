@@ -11204,6 +11204,26 @@ editButton.addEventListener("click", function () {
 });
 
 actionTd.appendChild(editButton);
+    // زر تفعيل / إيقاف الكوبون
+
+const toggleButton = document.createElement("button");
+
+toggleButton.type = "button";
+toggleButton.textContent = coupon.is_active ? "إيقاف" : "تفعيل";
+
+toggleButton.style.background = coupon.is_active ? "#F59E0B" : "#16834A";
+toggleButton.style.color = "#FFFFFF";
+toggleButton.style.border = "0";
+toggleButton.style.borderRadius = "6px";
+toggleButton.style.padding = "7px 14px";
+toggleButton.style.marginRight = "6px";
+toggleButton.style.cursor = "pointer";
+
+toggleButton.addEventListener("click", function () {
+  toggleCouponStatus(coupon);
+});
+
+actionTd.appendChild(toggleButton);
     const deleteButton = document.createElement("button");
 deleteButton.type = "button";
 deleteButton.textContent = "حذف";
