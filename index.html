@@ -4889,201 +4889,64 @@ id="homeSearchResults">
 
 </section>
 
-<!-- CATEGORIES -->
 
-<section class="section">
-   
-<div class="title">
+<!-- HOME PRODUCT FILTERS -->
 
-<h2>
-الأقسام
-</h2>
+<section class="section home-catalog-section">
 
-<span
-class="view-all"
-onclick="showPage('categories')">
+  <div class="title">
+    <h2>تسوقي حسب القسم</h2>
 
-عرض الكل
+    <span
+      class="view-all"
+      onclick="showPage('categories')">
+      جميع الأقسام
+    </span>
+  </div>
 
-</span>
+  <div class="home-filter-list" id="homeProductFilters">
 
-</div>
+    <button
+      class="home-filter-chip active"
+      onclick="setHomeProductFilter('الكل', this)">
+      الكل
+    </button>
 
-<div class="categories" id="homeCategoriesContainer">
+    <button
+      class="home-filter-chip"
+      onclick="setHomeProductFilter('العناية بالبشرة', this)">
+      العناية بالبشرة
+    </button>
 
-<div
-class="category"
-onclick="filterProducts('العناية بالبشرة')">
+    <button
+      class="home-filter-chip"
+      onclick="setHomeProductFilter('المكياج', this)">
+      المكياج
+    </button>
 
-<div class="category-icon">
-  🧴
-</div>
+    <button
+      class="home-filter-chip"
+      onclick="setHomeProductFilter('العناية بالشعر', this)">
+      العناية بالشعر
+    </button>
 
-<p>
-العناية بالبشرة
-</p>
+    <button
+      class="home-filter-chip"
+      onclick="setHomeProductFilter('العطور', this)">
+      العطور
+    </button>
 
-</div>
+  </div>
 
+  <div class="title home-products-heading">
+    <h2 id="homeProductsTitle">أحدث المنتجات</h2>
+  </div>
 
-<div
-class="category"
-onclick="filterProducts('المكياج')">
-
-<div class="category-icon">
-💄
-</div>
-
-<p>
-المكياج
-</p>
-
-</div>
-
-
-<div
-class="category"
-onclick="filterProducts('العناية بالشعر')">
-
-<div class="category-icon">
-🧖‍♀️
-</div>
-
-<p>
-العناية بالشعر
-</p>
-
-</div>
-
-
-<div
-class="category"
-onclick="filterProducts('العطور')">
-
-<div class="category-icon">
-🌸
-</div>
-
-<p>
-العطور
-</p>
-
-</div>
-
-</div>
-
-</section>
-  
-<!-- CATEGORY PRODUCTS -->
-
-<section class="section">
-
-<div class="title">
-
-<h2>
-العناية بالبشرة
-</h2>
-
-<span
-class="view-all"
-onclick="filterProducts('العناية بالبشرة')">
-
-عرض الكل
-
-</span>
-
-</div>
-
-<div
-class="products"
-id="skinProducts">
-
-</div>
+  <div class="products-slider" id="homeProducts">
+  </div>
 
 </section>
 
-
-<section class="section">
-
-<div class="title">
-
-<h2>
-المكياج
-</h2>
-
-<span
-class="view-all"
-onclick="filterProducts('المكياج')">
-
-عرض الكل
-
-</span>
-
-</div>
-
-<div
-class="products"
-id="makeupProducts">
-
-</div>
-
-</section>
-
-
-<section class="section">
-
-<div class="title">
-
-<h2>
-العناية بالشعر
-</h2>
-
-<span
-class="view-all"
-onclick="filterProducts('العناية بالشعر')">
-
-عرض الكل
-
-</span>
-
-</div>
-
-<div
-class="products"
-id="hairProducts">
-
-</div>
-
-</section>
-
-
-<section class="section">
-
-<div class="title">
-
-<h2>
-العطور
-</h2>
-
-<span
-class="view-all"
-onclick="filterProducts('العطور')">
-
-عرض الكل
-
-</span>
-
-</div>
-
-<div
-class="products"
-id="perfumeProducts">
-
-</div>
-
-</section>
-   
-</div>
    
 <!-- =====================================================
 CATEGORIES PAGE
