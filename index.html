@@ -8085,20 +8085,38 @@ function subscribeToProductChanges(){
 
 async function refreshHomeProducts(){
 
-  const category =
-    window.homeProductFilter || "الكل";
+  const skinProducts =
+    allProducts
+      .filter(product =>
+        String(product.category || "").trim() === "العناية بالبشرة"
+      )
+      .slice(0, 6);
 
-  const products =
-    category === "الكل"
-      ? allProducts
-      : allProducts.filter(product =>
-          String(product.category || "").trim() === category
-        );
+  const makeupProducts =
+    allProducts
+      .filter(product =>
+        String(product.category || "").trim() === "المكياج"
+      )
+      .slice(0, 6);
 
-  renderProducts(
-    products.slice(0, 6),
-    "homeProducts"
-  );
+  const hairProducts =
+    allProducts
+      .filter(product =>
+        String(product.category || "").trim() === "العناية بالشعر"
+      )
+      .slice(0, 6);
+
+  const perfumeProducts =
+    allProducts
+      .filter(product =>
+        String(product.category || "").trim() === "العطور"
+      )
+      .slice(0, 6);
+
+  renderProducts(skinProducts, "skinProducts");
+  renderProducts(makeupProducts, "makeupProducts");
+  renderProducts(hairProducts, "hairProducts");
+  renderProducts(perfumeProducts, "perfumeProducts");
 
 }
 
