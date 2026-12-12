@@ -8013,6 +8013,41 @@ async function refreshHomeProducts(){
 }
 
 /* =====================================================
+   HOME PRODUCT FILTER
+===================================================== */
+
+function setHomeProductFilter(category, button){
+
+  window.homeProductFilter = category;
+
+  document
+    .querySelectorAll(".home-filter-chip")
+    .forEach(chip => {
+      chip.classList.remove("active");
+    });
+
+  button.classList.add("active");
+
+  document.getElementById("homeProductsTitle").textContent =
+    category === "الكل"
+      ? "أحدث المنتجات"
+      : category;
+
+  const filteredProducts =
+    category === "الكل"
+      ? allProducts
+      : allProducts.filter(product =>
+          String(product.category || "").trim() === category
+        );
+
+  renderProducts(
+    filteredProducts.slice(0, 6),
+    "homeProducts"
+  );
+
+}
+  
+/* =====================================================
    مراقبة تحديث العروض تلقائياً
 ===================================================== */
 
