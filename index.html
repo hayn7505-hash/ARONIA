@@ -7908,46 +7908,12 @@ data || [];
 
 await loadFeaturedOffers();
 
-/* =====================================================
-   أخذ 6 منتجات لكل قسم
-===================================================== */
+/* عرض المنتجات في الصفحة الرئيسية */
 
-const skinProducts =
-allProducts
-.filter(product =>
-String(
-product.category || ""
-).trim() === "العناية بالبشرة"
-)
-.slice(0,6);
-
-const makeupProducts =
-allProducts
-.filter(product =>
-String(
-product.category || ""
-).trim() === "المكياج"
-)
-.slice(0,6);
-
-const hairProducts =
-allProducts
-.filter(product =>
-String(
-product.category || ""
-).trim() === "العناية بالشعر"
-)
-.slice(0,6);
-
-const perfumeProducts =
-allProducts
-.filter(product =>
-String(
-product.category || ""
-).trim() === "العطور"
-)
-.slice(0,6);
-
+renderProducts(
+  allProducts.slice(0, 6),
+  "homeProducts"
+);
 /* =====================================================
    عرض المنتجات
 ===================================================== */
