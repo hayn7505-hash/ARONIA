@@ -11314,6 +11314,49 @@ async function deleteCoupon(coupon) {
 
   await loadCouponsAdmin();
 }
+
+  /* =========================================
+   تفعيل / إيقاف كوبون الخصم
+========================================= */
+
+async function toggleCouponStatus(coupon) {
+
+  if (!hasPermission("coupons.manage")) {
+    alert("لا تملك صلاحية إدارة الكوبونات.");
+    return;
+  }
+
+  const newStatus = !coupon.is_active;
+
+  const action = newStatus ? "تفعيل" : "إيقاف";
+
+  const confirmed = confirm(
+    `هل أنت متأكد من ${action} الكوبون ${coupon.code}؟`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("discount_coupons")
+    .update({
+      is_active: newStatus
+    })
+    .eq("id", coupon.id);
+
+  if (error) {
+    alert("تعذر تحديث حالة الكوبون:\n" + error.message);
+    return;
+  }
+
+  alert(
+    newStatus
+      ? "تم تفعيل الكوبون بنجاح."
+      : "تم إيقاف الكوبون بنجاح."
+  );
+
+  await loadCouponsAdmin();
+}
+  
   /* =========================================
      فتح نافذة إنشاء الكوبون
   ========================================= */
